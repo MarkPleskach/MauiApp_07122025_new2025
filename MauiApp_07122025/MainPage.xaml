@@ -1,0 +1,174 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiApp_07122025.MainPage"
+             BackgroundColor="White">
+
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="30,10"
+            Spacing="25">
+
+            <!-- Поле для ввода новой задачи -->
+            <Entry Placeholder="Введите задачу"
+                   TextColor="Black"
+                   BackgroundColor="DeepSkyBlue"
+                   Text="{Binding NewTaskText}">
+            </Entry>
+
+            <!-- Кнопка добавления задачи -->
+            <Button Text="Добавить задачу" 
+                    TextColor="Black"
+                    BackgroundColor="LightGray"
+                    CornerRadius="10"
+                    Command="{Binding AddTaskCommand}"
+                    CommandParameter="{Binding NewTaskText}">
+            </Button>
+
+            <!-- Список задач -->
+            <CollectionView
+                x:Name="TaskCollectionView"
+                ItemsSource="{Binding Tasks}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <VerticalStackLayout Spacing="5">
+
+                            <!-- Обычный режим просмотра - показываем, если задача НЕ редактируется -->
+                            <Frame 
+                                BorderColor="DarkGray"
+                                CornerRadius="12"
+                                BackgroundColor="LightSkyBlue"
+                                HasShadow="True"
+                                Padding="10">
+
+                                <!-- Триггер для скрытия, если задача редактируется -->
+                                <Frame.Triggers>
+                                    <DataTrigger TargetType="Frame"
+                                                 Binding="{Binding IsEditing}"
+                                                 Value="True">
+                                        <Setter Property="IsVisible" Value="False"/>
+                                    </DataTrigger>
+                                </Frame.Triggers>
+
+                                <!-- Grid для компоновки содержимого -->
+                                <Grid ColumnDefinitions="*,Auto,Auto"
+                                      VerticalOptions="Center">
+
+                                    <!-- StackLayout с чекбоксом и текстом -->
+                                    <StackLayout
+                                        Orientation="Horizontal"
+                                        Spacing="10"
+                                        VerticalOptions="Center"
+                                        Grid.Column="0">
+
+                                        <CheckBox
+                                            VerticalOptions="Center"
+                                            Color="Green"
+                                            IsChecked="{Binding IsDone, Mode=TwoWay}"/>
+
+                                        <Label
+                                            VerticalOptions="Center"
+                                            FontSize="17"
+                                            TextColor="Black"
+                                            FontAttributes="Bold"
+                                            Text="{Binding Text}"/>
+
+                                    </StackLayout>
+
+                                    <!-- Кнопка удаления -->
+                                    <Button 
+                                        Grid.Column="1"
+                                        Text="Удалить"
+                                        BackgroundColor="Red"
+                                        TextColor="White"
+                                        CornerRadius="10"
+                                        FontSize="14"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, 
+                                                Path=BindingContext.RemoveTaskCommand}" 
+                                        CommandParameter="{Binding .}"/>
+
+                                    <!-- Кнопка редактирования -->
+                                    <Button 
+                                        Grid.Column="2"
+                                        Text="Ред"
+                                        BackgroundColor="Orange"
+                                        TextColor="White"
+                                        CornerRadius="10"
+                                        FontSize="14"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, 
+                                                Path=BindingContext.EditTaskCommand}" 
+                                        CommandParameter="{Binding .}"/>
+
+                                </Grid>
+                            </Frame>
+
+                            <!-- Режим редактирования - показываем, если задача редактируется -->
+                            <Frame 
+                                BorderColor="Orange"
+                                CornerRadius="12"
+                                BackgroundColor="LightYellow"
+                                HasShadow="True"
+                                Padding="10">
+
+                                <!-- Триггер для показа, если задача редактируется -->
+                                <Frame.Triggers>
+                                    <DataTrigger TargetType="Frame"
+                                                 Binding="{Binding IsEditing}"
+                                                 Value="True">
+                                        <Setter Property="IsVisible" Value="True"/>
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Frame"
+                                                 Binding="{Binding IsEditing}"
+                                                 Value="False">
+                                        <Setter Property="IsVisible" Value="False"/>
+                                    </DataTrigger>
+                                </Frame.Triggers>
+
+                                <Grid ColumnDefinitions="*,Auto,Auto"
+                                      VerticalOptions="Center"
+                                      RowSpacing="10">
+
+                                    <!-- Entry для редактирования -->
+                                    <Entry
+                                        Grid.Column="0"
+                                        Grid.ColumnSpan="3"
+                                        Text="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, 
+                                               Path=BindingContext.EditingText}"
+                                        TextColor="Black"
+                                        BackgroundColor="White"
+                                        FontSize="16"/>
+
+                                    <!-- Кнопка сохранения -->
+                                    <Button 
+                                        Grid.Column="1"
+                                        Text="✓ Сохр"
+                                        BackgroundColor="Green"
+                                        TextColor="White"
+                                        CornerRadius="10"
+                                        FontSize="14"
+                                        Padding="10"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, 
+                                                Path=BindingContext.SaveEditCommand}"/>
+
+                                    <!-- Кнопка отмены -->
+                                    <Button 
+                                        Grid.Column="2"
+                                        Text="✕ Отмена"
+                                        BackgroundColor="Gray"
+                                        TextColor="White"
+                                        CornerRadius="10"
+                                        FontSize="14"
+                                        Padding="10"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, 
+                                                Path=BindingContext.CancelEditCommand}"/>
+                                </Grid>
+                            </Frame>
+
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
